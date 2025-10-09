@@ -25,6 +25,8 @@
         <!-- keep encoding sane -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+            <bytebuddy.agent.version>1.17.6</bytebuddy.agent.version>
     </properties>
 
     <!-- Pin Testcontainers via BOM (for consistent test deps) -->
@@ -158,6 +160,13 @@
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
         </dependency>
+
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy-agent</artifactId>
+                <version>${bytebuddy.agent.version}</version>
+                <scope>test</scope>
+            </dependency>
     </dependencies>
 
     <build>
@@ -201,6 +210,17 @@
                     </excludes>
                 </configuration>
             </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.3</version>
+                <configuration>
+                    <argLine>-javaagent:${settings.localRepository}/net/bytebuddy/byte-buddy-agent/${bytebuddy.agent.version}/byte-buddy-agent-${bytebuddy.agent.version}.jar</argLine>
+                </configuration>
+            </plugin>
+
+
         </plugins>
     </build>
 </project>

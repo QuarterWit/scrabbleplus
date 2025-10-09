@@ -17,6 +17,7 @@ spring:
   jpa:
     hibernate.ddl-auto: validate
     show-sql: true
+    open-in-view: false
   flyway.enabled: true
   h2.console.enabled: true
 
