@@ -34,11 +34,14 @@ class PlayerSliceTest {
 
     @BeforeEach
     void setup() {
-        // Clear & seed DB
         repo.deleteAll();
-        Player p = repo.save(new Player(null, "mohib", 1200));
+        Player p = new Player();
+        p.setUsername("mohib");
+        // leave other fields null → @PrePersist and DB defaults take over
+        p = repo.save(p);
         testId = p.getId();
     }
+
 
     @Test
     void getPlayerById_returnsValidDto() throws Exception {
@@ -46,7 +49,8 @@ class PlayerSliceTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(testId))
                 .andExpect(jsonPath("$.username").value("mohib"))
-                .andExpect(jsonPath("$.score").value(1200));
+                .andExpect(jsonPath("$.score").value(0))
+                .andExpect(jsonPath("$.rating").value(1200));
     }
 
     @Test

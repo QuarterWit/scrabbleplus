@@ -14,7 +14,8 @@ class PlayerRepositoryTest {
     @Test
     void save_and_findById() {
         var p = new Player();
-        p.setUsername("carol"); p.setScore(0);
+        p.setUsername("carol"); // leave score null → @PrePersist/DB handles it
+
 
         var saved = repo.save(p);
         var found = repo.findById(saved.getId()).orElseThrow();

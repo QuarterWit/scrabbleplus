@@ -5,17 +5,20 @@ import org.springframework.stereotype.Service; import org.springframework.transa
 @Service
 public class PlayerService {
     private final PlayerRepository repo;
-    public PlayerService(PlayerRepository repo){ this.repo = repo; }
+    private final PlayerMapper mapper;
+
+    public PlayerService(PlayerRepository repo, PlayerMapper mapper) {
+        this.repo = repo; this.mapper = mapper;
+    }
 
     @Transactional
-    public PlayerDTO create(PlayerCreateRequest r){
-        var p = new Player(); p.setUsername(r.username()); p.setScore(0);
+    public PlayerDTO create(PlayerCreateRequest r) {
+        Player p = mapper.toEntity(r);
         p = repo.save(p);
-        return new PlayerDTO(p.getId(), p.getUsername(), p.getScore());
+        return mapper.toDTO(p);
     }
 
     public PlayerDTO findById(Long id){
-        var p = repo.findById(id).orElseThrow();
-        return new PlayerDTO(p.getId(), p.getUsername(), p.getScore());
+        return repo.findById(id).map(mapper::toDTO).orElseThrow();
     }
 }

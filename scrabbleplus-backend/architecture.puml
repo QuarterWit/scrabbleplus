@@ -7,82 +7,83 @@ skinparam packageStyle rectangle
 package "ScrabblePlus Backend" {
 
   package "Auth" {
-    [AuthController]
-    [AuthService]
-    [AuthRepository]
+    component "AuthController" as AuthCtrl
+    component "AuthService" as AuthSvc
+    component "AuthRepository" as AuthRepo
   }
 
   package "Gameplay" {
-    [GameController]
-    [GameService]
-    [GameRepository]
-    [ScoringEngine]
-    [MoveValidator]
+    component "GameController" as GameCtrl
+    component "GameService" as GameSvc
+    component "GameRepository" as GameRepo
+    component "ScoringEngine" as ScoringEngine
+    component "MoveValidator" as MoveValidator
   }
 
   package "Player" {
-    [PlayerController]
-    [PlayerService]
-    [PlayerRepository]
+    component "PlayerController" as PlayerCtrl
+    component "PlayerService" as PlayerSvc
+    component "PlayerRepository" as PlayerRepo
   }
 
-  package "Lobby" {
-    [LobbyController]
-    [LobbyService]
-    [LobbyRepository]
-    [ChatHandler]
-    [LobbyDTO]
+  package "Chat (Global)" {
+    component "ChatWsController" as ChatWsCtrl
+    component "ChatService" as ChatSvc
+    component "ChatMessageRepository" as ChatMsgRepo
   }
 
   package "Shared" {
-    [Security]
-    [Configuration]
-    [ExceptionHandling]
-    [Mapper]
+    component "Security" as Security
+    component "Configuration" as Configuration
+    component "ExceptionHandling" as ExceptionHandling
+    component "Mapper" as Mapper
   }
 
   database "PostgreSQL" as DB
   database "Redis" as REDIS
 }
 
-' --- Relationships ---
-
 ' Controllers → Services
-[AuthController]  --> [AuthService]
-[GameController]  --> [GameService]
-[PlayerController] --> [PlayerService]
-[LobbyController] --> [LobbyService]
+AuthCtrl --> AuthSvc
+GameCtrl --> GameSvc
+PlayerCtrl --> PlayerSvc
+ChatWsCtrl --> ChatSvc
 
 ' Services → Repositories
-[AuthService]  --> [AuthRepository]
-[GameService]  --> [GameRepository]
-[PlayerService] --> [PlayerRepository]
-[LobbyService] --> [LobbyRepository]
+AuthSvc --> AuthRepo
+GameSvc --> GameRepo
+PlayerSvc --> PlayerRepo
+ChatSvc --> ChatMsgRepo
 
 ' Services → Internal Components
-[GameService] --> [ScoringEngine]
-[GameService] --> [MoveValidator]
-[LobbyService] --> [ChatHandler]
-[PlayerService] --> [LobbyService]
+GameSvc --> ScoringEngine
+GameSvc --> MoveValidator
 
 ' Repositories → Databases
-[AuthRepository] --> DB
-[GameRepository] --> DB
-[PlayerRepository] --> DB
-[LobbyRepository] --> DB
+AuthRepo --> DB
+GameRepo --> DB
+PlayerRepo --> DB
+ChatMsgRepo --> DB
 
-' Cross-cutting concerns
-[Security] ..> [AuthController]
-[Security] ..> [GameController]
-[Configuration] ..> [AuthRepository]
-[Configuration] ..> [GameRepository]
-[ExceptionHandling] ..> [AuthController]
-[ExceptionHandling] ..> [GameController]
-[Mapper] ..> [GameService]
-[Mapper] ..> [PlayerService]
+' Cache / pubsub (optional)
+ChatSvc --> REDIS
 
-' Cache usage
-[GameService] --> REDIS
-[LobbyService] --> REDIS
+' Cross-cutting
+Security ..> AuthCtrl
+Security ..> GameCtrl
+Security ..> PlayerCtrl
+Security ..> ChatWsCtrl
 
+ExceptionHandling ..> AuthCtrl
+ExceptionHandling ..> GameCtrl
+ExceptionHandling ..> PlayerCtrl
+ExceptionHandling ..> ChatWsCtrl
+
+Configuration ..> AuthRepo
+Configuration ..> GameRepo
+Configuration ..> PlayerRepo
+Configuration ..> ChatMsgRepo
+
+Mapper ..> GameSvc
+Mapper ..> PlayerSvc
 @enduml

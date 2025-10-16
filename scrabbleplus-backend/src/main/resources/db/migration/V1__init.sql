@@ -1,5 +1,21 @@
 CREATE TABLE player (
   id BIGSERIAL PRIMARY KEY,
   username VARCHAR(100) NOT NULL UNIQUE,
-  score INT NOT NULL DEFAULT 0
+  score INT NOT NULL DEFAULT 0,
+  online BOOLEAN NOT NULL DEFAULT FALSE,
+  last_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  rank VARCHAR(20) DEFAULT 'Bronze' NOT NULL,
+  games INT DEFAULT 0 NOT NULL,
+  wins INT DEFAULT 0 NOT NULL,
+  rating INT DEFAULT 1200 NOT NULL
 );
+
+-- Chat message table + index
+CREATE TABLE chat_message (
+  id BIGSERIAL PRIMARY KEY,
+  author VARCHAR(100) NOT NULL,
+  text   VARCHAR(2000) NOT NULL,
+  timestamp BIGINT NOT NULL
+);
+
+CREATE INDEX idx_chat_message_ts ON chat_message (timestamp DESC);
